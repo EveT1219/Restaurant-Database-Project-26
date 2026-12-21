@@ -19,4 +19,4 @@ CREATE TABLE menu_items (
     Availability TEXT NOT NULL DEFAULT 'available'
                  CHECK (Availability IN ('available', 'unavailable')),
     Allergens TEXT[] NOT NULL DEFAULT '{no allergens}'
-)
+);
