@@ -20,3 +20,28 @@ CREATE TABLE menu_items (
                  CHECK (Availability IN ('available', 'unavailable')),
     Allergens TEXT[] NOT NULL DEFAULT '{no allergens}'
 );
+CREATE TABLE opening_hours
+(
+restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
+open_day CHAR(3) NOT NULL CHECK (open_day IN('MON','TUE','WED','THU','FRI','SAT','SUN')),
+opening_hour TIME NOT NULL,
+closing_hour TIME NOT NULL CHECK ((closing_hour - opening_hour)<= Interval '9 hours'),
+
+CONSTRAINT open_before_close CHECK(closing_hour > opening_hour),
+PRIMARY KEY(restaurant_id , open_day)
+); 
+
+CREATE TABLE orders
+(
+Order_id SERIAL PRIMARY KEY ,
+Restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
+Customer_name TEXT NOT NULL,
+Customer_phone_num TEXT NOT NULL CHECK(customer_phone_num ~ '^\+43 [0-9]{7,10}$' ),
+Street TEXT NOT NULL,
+	House_Number INT NOT NULL,
+	City TEXT NOT NULL,
+	Postcode INT NOT NULL,
+Order_time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+Status TEXT NOT NULL DEFAULT ('received'),
+		CHECK(Status IN('received','preparing','done','out for delivery','delivered','cancelled'))
+);
