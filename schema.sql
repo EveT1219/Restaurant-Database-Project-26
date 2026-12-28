@@ -2,11 +2,14 @@ CREATE TABLE restaurant (
 	ID CHAR(5) PRIMARY KEY CHECK (id ~ '^R[0-9]{4}$'),
 	Name TEXT NOT NULL,
 	Type TEXT NOT NULL,
+	Total_tables INT NOT NULL CHECK (Total_tables >= 1),
+	Total_seats INT NOT NULL CHECK (Total_seats >= 1),
 	Street TEXT NOT NULL,
 	House_Number INT NOT NULL,
 	City TEXT NOT NULL,
 	Postcode INT NOT NULL,
-	Status BOOL NOT NULL,
+	Status TEXT NOT NULL DEFAULT 'open'
+            CHECK (Status IN ('open', 'temporarily_closed', 'permanently_closed')),
 	UNIQUE(Street, House_Number, City, Postcode)
 );
 
@@ -17,7 +20,7 @@ CREATE TABLE menu_items (
 	Description TEXT,
 	Price NUMERIC(10,2) NOT NULL CHECK (Price > 0),
     Availability TEXT NOT NULL DEFAULT 'available'
-                 CHECK (Availability IN ('available', 'unavailable')),
+            CHECK (Availability IN ('available', 'unavailable')),
     Allergens TEXT[] NOT NULL DEFAULT '{no allergens}'
 );
 CREATE TABLE opening_hours
@@ -63,6 +66,6 @@ CREATE TABLE booking (
 	Booking_time TIME NOT NULL,
 	Num_people INT NOT NULL CHECK (Num_people >= 1),
 	Status TEXT NOT NULL DEFAULT 'confirmed'
-                   CHECK (Status IN ('confirmed', 'cancelled')),
+            CHECK (Status IN ('confirmed', 'cancelled')),
 	CHECK (Booking_date <= CURRENT_DATE + INTERVAL '1 year')
 );
