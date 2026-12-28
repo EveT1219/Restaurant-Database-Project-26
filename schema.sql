@@ -22,28 +22,28 @@ CREATE TABLE menu_items (
 );
 CREATE TABLE opening_hours
 (
-restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
-open_day CHAR(3) NOT NULL CHECK (open_day IN('MON','TUE','WED','THU','FRI','SAT','SUN')),
-opening_hour TIME NOT NULL,
-closing_hour TIME NOT NULL CHECK ((closing_hour - opening_hour)<= Interval '9 hours'),
+	restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
+	open_day CHAR(3) NOT NULL CHECK (open_day IN('MON','TUE','WED','THU','FRI','SAT','SUN')),
+	opening_hour TIME NOT NULL,
+	closing_hour TIME NOT NULL CHECK ((closing_hour - opening_hour)<= Interval '9 hours'),
 
-CONSTRAINT open_before_close CHECK(closing_hour > opening_hour),
-PRIMARY KEY(restaurant_id , open_day)
+	CONSTRAINT open_before_close CHECK(closing_hour > opening_hour),
+	PRIMARY KEY(restaurant_id , open_day)
 ); 
 
 CREATE TABLE orders
 (
-Order_id SERIAL PRIMARY KEY ,
-Restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
-Customer_name TEXT NOT NULL,
-Customer_phone_num TEXT NOT NULL CHECK(customer_phone_num ~ '^\+43 [0-9]{7,10}$' ),
-Street TEXT NOT NULL,
-	House_Number INT NOT NULL,
-	City TEXT NOT NULL,
-	Postcode INT NOT NULL,
-Order_time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-Status TEXT NOT NULL DEFAULT ('received'),
-		CHECK(Status IN('received','preparing','done','out for delivery','delivered','cancelled'))
+	Order_id SERIAL PRIMARY KEY ,
+	Restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
+	Customer_name TEXT NOT NULL,
+	Customer_phone_num TEXT NOT NULL CHECK(customer_phone_num ~ '^\+43 [0-9]{7,10}$' ),
+	Street TEXT NOT NULL,
+		House_Number INT NOT NULL,
+		City TEXT NOT NULL,
+		Postcode INT NOT NULL,
+	Order_time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	Status TEXT NOT NULL DEFAULT ('received'),
+			CHECK(Status IN('received','preparing','done','out for delivery','delivered','cancelled'))
 );
 
 CREATE TABLE order_items (
@@ -52,4 +52,17 @@ CREATE TABLE order_items (
 	Quantity INT NOT NULL CHECK (Quantity >= 1),
 	Unit_price NUMERIC(10,2) NOT NULL CHECK (Unit_price > 0),
 	PRIMARY KEY(Order_id, Menu_item_id)
+);
+
+CREATE TABLE booking (
+	Booking_id SERIAL PRIMARY KEY,
+	Restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
+	Customer_name TEXT NOT NULL,
+	Customer_phone_num TEXT NOT NULL CHECK(customer_phone_num ~ '^\+43 [0-9]{7,10}$' ),
+	Booking_date DATE NOT NULL,
+	Booking_time TIME NOT NULL,
+	Num_people INT NOT NULL CHECK (Num_people >= 1),
+	Status TEXT NOT NULL DEFAULT 'confirmed'
+                   CHECK (Status IN ('confirmed', 'cancelled')),
+	CHECK (Booking_date <= CURRENT_DATE + INTERVAL '1 year')
 );
