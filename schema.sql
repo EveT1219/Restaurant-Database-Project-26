@@ -45,3 +45,11 @@ Order_time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 Status TEXT NOT NULL DEFAULT ('received'),
 		CHECK(Status IN('received','preparing','done','out for delivery','delivered','cancelled'))
 );
+
+CREATE TABLE order_items (
+	Order_id INT NOT NULL REFERENCES orders(Order_id),
+	Menu_item_id CHAR(4) NOT NULL REFERENCES menu_items(ID),
+	Quantity INT NOT NULL CHECK (Quantity >= 1),
+	Unit_price NUMERIC(10,2) NOT NULL CHECK (Unit_price > 0),
+	PRIMARY KEY(Order_id, Menu_item_id)
+);
