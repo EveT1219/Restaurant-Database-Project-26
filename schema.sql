@@ -69,3 +69,19 @@ CREATE TABLE booking (
             CHECK (Status IN ('confirmed', 'cancelled')),
 	CHECK (Booking_date <= CURRENT_DATE + INTERVAL '1 year')
 );
+
+CREATE TABLE ratings
+(
+Rating_id SERIAL PRIMARY KEY,
+Restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
+Stars INT NOT NULL CHECK(stars > 0 AND stars <= 5)
+);
+
+
+CREATE TABLE notifications 
+(
+Notification_id SERIAL PRIMARY KEY,
+Customer_phone_num TEXT NOT NULL CHECK(Customer_phone_num  ~'^\+43 [0-9]{7,10}$'),
+Remark TEXT NOT NULL,
+Sent_time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
