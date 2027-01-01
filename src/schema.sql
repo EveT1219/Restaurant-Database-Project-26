@@ -1,4 +1,4 @@
-CREATE TABLE restaurant (
+CREATE TABLE IF NOT EXISTS restaurant (
 	ID CHAR(5) PRIMARY KEY CHECK (id ~ '^R[0-9]{4}$'),
 	Name TEXT NOT NULL,
 	Type TEXT NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE restaurant (
 	UNIQUE(Street, House_Number, City, Postcode)
 );
 
-CREATE TABLE menu_items (
+CREATE TABLE IF NOT EXISTS menu_items (
 	restaurant_ID CHAR(5) NOT NULL REFERENCES restaurant(ID),
 	ID CHAR(4) PRIMARY KEY CHECK (ID ~ '^[A-Z][0-9]{3}$'),
 	Name TEXT NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE menu_items (
             CHECK (Availability IN ('available', 'unavailable')),
     Allergens TEXT[] NOT NULL DEFAULT '{no allergens}'
 );
-CREATE TABLE opening_hours
+CREATE TABLE IF NOT EXISTS opening_hours
 (
 	restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
 	open_day CHAR(3) NOT NULL CHECK (open_day IN('MON','TUE','WED','THU','FRI','SAT','SUN')),
@@ -34,7 +34,7 @@ CREATE TABLE opening_hours
 	PRIMARY KEY(restaurant_id , open_day)
 ); 
 
-CREATE TABLE orders
+CREATE TABLE IF NOT EXISTS orders
 (
 	Order_id SERIAL PRIMARY KEY ,
 	Restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
@@ -49,7 +49,7 @@ CREATE TABLE orders
 			CHECK(Status IN('received','preparing','done','out for delivery','delivered','cancelled'))
 );
 
-CREATE TABLE order_items (
+CREATE TABLE IF NOT EXISTS order_items (
 	Order_id INT NOT NULL REFERENCES orders(Order_id),
 	Menu_item_id CHAR(4) NOT NULL REFERENCES menu_items(ID),
 	Quantity INT NOT NULL CHECK (Quantity >= 1),
@@ -57,7 +57,7 @@ CREATE TABLE order_items (
 	PRIMARY KEY(Order_id, Menu_item_id)
 );
 
-CREATE TABLE booking (
+CREATE TABLE IF NOT EXISTS booking (
 	Booking_id SERIAL PRIMARY KEY,
 	Restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
 	Customer_name TEXT NOT NULL,
@@ -70,7 +70,7 @@ CREATE TABLE booking (
 	CHECK (Booking_date <= CURRENT_DATE + INTERVAL '1 year')
 );
 
-CREATE TABLE ratings
+CREATE TABLE IF NOT EXISTS ratings
 (
 Rating_id SERIAL PRIMARY KEY,
 Restaurant_id CHAR(5) NOT NULL REFERENCES restaurant(id),
@@ -78,7 +78,7 @@ Stars INT NOT NULL CHECK(stars > 0 AND stars <= 5)
 );
 
 
-CREATE TABLE notifications 
+CREATE TABLE IF NOT EXISTS notifications 
 (
 Notification_id SERIAL PRIMARY KEY,
 Customer_phone_num TEXT NOT NULL CHECK(Customer_phone_num  ~'^\+43 [0-9]{7,10}$'),
